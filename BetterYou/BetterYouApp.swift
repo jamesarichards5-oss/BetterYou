@@ -2,7 +2,7 @@
 //  BetterYouApp.swift
 //  BetterYou
 //
-//  Created by Leen on 1/23/26.
+//  Created by Mateo Navarro on 12/29/25.
 //
 
 import SwiftUI
@@ -11,7 +11,8 @@ import SwiftUI
 struct BetterYouApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            // Change this from ChallengeView() to MainTabView()
+            MainTabView()
         }
     }
 }
