@@ -119,17 +119,15 @@ struct Subscription: Codable, Identifiable {
     let stripe_subscription_id: String?
 }
 
-struct ResourceGuide: Identifiable, Hashable {
-    let id: String
+struct ResourceGuide: Identifiable {
+    let id = UUID()
+    let category: ChallengeCategory
     let title: String
     let description: String
-    let category: ChallengeCategory
-    let tier: String // "free" or "paid"
-    let icon: String
-    let color: Color
-    let price: Double
-    let highlights: [String]
-    let content: String
+    let features: [String]
+    let pageCount: Int
+    let isUnlocked: Bool
+    let price: String
 }
 
 struct Transaction: Identifiable {

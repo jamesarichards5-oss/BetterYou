@@ -7,85 +7,120 @@ struct SwipeableCalendarView: View {
     let onDayTap: (DayChallenge) -> Void
     let onLockedTap: () -> Void
 
-    @State private var index: Int = 0
-
-    private var currentDay: DayChallenge? {
-        guard !days.isEmpty else { return nil }
-        return days[max(0, min(index, days.count - 1))]
-    }
+    @State private var currentIndex: Int = 0
 
     var body: some View {
         VStack(spacing: 20) {
-            if let day = currentDay {
-                let locked = day.dayNumber > daysUnlocked
-                let completed = progressStore.progress(for: day.dayNumber)?.isDayCompleted == true
-
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack {
-                        Text("Day \(day.dayNumber)")
-                            .font(.headline)
-                            .foregroundStyle(Color.indigo) // Explicit Color
-                        Spacer()
-                        if completed {
-                            Image(systemName: "checkmark.seal.fill")
-                                .foregroundStyle(Color.emerald)
-                        } else if locked {
-                            Image(systemName: "lock.fill")
-                                .foregroundStyle(Color.secondary)
-                        }
-                    }
-
-                    Text(day.title)
-                        .font(.title2.bold())
-                    
-                    Text(day.description)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.secondary)
-                        .lineLimit(2)
-
-                    Button {
-                        if locked { onLockedTap() } else { onDayTap(day) }
-                    } label: {
-                        Text(completed ? "Review Day" : (locked ? "Unlock Full Access" : "Start Today"))
-                            .font(.callout.bold())
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(locked ? Color.gray.opacity(0.1) : Color.indigo)
-                            .foregroundStyle(locked ? Color.secondary : Color.white) // Fixed: Explicit Color.white
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                    }
+            // 1. THE SWIPER
+            TabView(selection: $currentIndex) {
+                ForEach(0..<days.count, id: \.self) { index in
+                    dayCard(for: days[index])
+                        .tag(index) // Important for tracking which card is active
                 }
-                .padding(24)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-                .shadow(color: Color.black.opacity(0.06), radius: 12, y: 6)
-                .padding(.horizontal)
-                .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
             }
+            .frame(height: 420) // Adjust height to fit your card content
+            .tabViewStyle(.page(indexDisplayMode: .never)) // Enables the horizontal slide
+            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: currentIndex)
 
-            // Custom Page Indicator
-            HStack(spacing: 6) {
-                // Showing a window of 7 dots to keep it clean
+            // 2. CUSTOM PAGE INDICATOR (Pills/Dots)
+            HStack(spacing: 8) {
                 ForEach(0..<min(days.count, 7), id: \.self) { i in
-                    Circle()
-                        .fill(i == (index % 7) ? Color.indigo : Color.gray.opacity(0.3))
-                        .frame(width: 6, height: 6)
+                    Capsule()
+                        .fill(i == (currentIndex % 7) ? Color.uiIndigo : Color.gray.opacity(0.2))
+                        .frame(width: i == (currentIndex % 7) ? 20 : 7, height: 7)
+                        .animation(.spring(), value: currentIndex)
                 }
             }
         }
-        .gesture(
-            DragGesture().onEnded { value in
-                if value.translation.width < -50 {
-                    withAnimation(.spring()) {
-                        index = min(index + 1, days.count - 1)
-                    }
+    }
+
+    // 3. THE CARD DESIGN (Logic from our previous steps)
+    @ViewBuilder
+    private func dayCard(for day: DayChallenge) -> some View {
+        let locked = day.dayNumber > daysUnlocked
+        let style = AppTheme.style(for: day.category.rawValue)
+        let brandColor = style.colors[0]
+        
+        let progressObj = progressStore.progress(for: day.dayNumber)
+        let completedCount = progressObj?.tasks.filter { $0.completed }.count ?? 0
+        let totalTasks = progressObj?.tasks.count ?? 0
+        let progressValue = totalTasks > 0 ? Double(completedCount) / Double(totalTasks) : 0.0
+
+        VStack(alignment: .leading, spacing: 20) {
+            // Header with Square and Breadcrumb
+            HStack(alignment: .top, spacing: 12) {
+                Text("\(day.dayNumber)")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 55, height: 55)
+                    .background(brandColor)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Day \(day.dayNumber) of 31")
+                        .font(.system(size: 11, weight: .regular))
+                        .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
+                    
+                    Text(day.category.title)
+                        .font(.system(size: 11, weight: .regular))
+                        .foregroundStyle(brandColor)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(brandColor.opacity(0.12))
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(brandColor.opacity(0.4), lineWidth: 1))
                 }
-                if value.translation.width > 50 {
-                    withAnimation(.spring()) {
-                        index = max(index - 1, 0)
-                    }
-                }
+                .padding(.vertical, 4)
+                Spacer()
             }
-        )
+
+            // Title & Description
+            VStack(alignment: .leading, spacing: 8) {
+                Text(day.title)
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                Text(day.description)
+                    .font(.system(size: 15))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+            }
+            
+            // Internal Progress
+            VStack(spacing: 8) {
+                HStack {
+                    Text("Daily Progress").font(.caption.bold()).foregroundStyle(.secondary)
+                    Spacer()
+                    Text("\(Int(progressValue * 100))%").font(.caption.bold()).foregroundStyle(brandColor)
+                }
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(brandColor.opacity(0.1))
+                        Capsule().fill(brandColor).frame(width: geo.size.width * progressValue)
+                    }
+                }
+                .frame(height: 8)
+            }
+
+            // Button
+            Button {
+                if locked { onLockedTap() } else { onDayTap(day) }
+            } label: {
+                HStack {
+                    Text(locked ? "Unlock Full Challenge" : "Review Tasks").fontWeight(.bold)
+                    if locked { Image(systemName: "lock.fill") }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(brandColor)
+                .foregroundStyle(.white)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            }
+        }
+        .padding(24)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 32))
+        .overlay(RoundedRectangle(cornerRadius: 32).stroke(brandColor.opacity(0.25), lineWidth: 2))
+        .padding(.horizontal) // This creates the "peek" effect of the next card
+        .shadow(color: .black.opacity(0.05), radius: 15, x: 0, y: 10)
     }
 }

@@ -54,3 +54,12 @@ extension View {
             .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 4)
     }
 }
+
+extension Color {
+    static let uiBackground = Color(hex: "F8FAFC") // Slate 50
+    static let uiIndigo = Color(hex: "4F46E5")     // Indigo 600
+    static let uiPurple = Color(hex: "9333EA")     // Purple 600
+    
+    // Add this to match the web app's shadow exactly
+    static let uiShadow = Color.black.opacity(0.08)
+}

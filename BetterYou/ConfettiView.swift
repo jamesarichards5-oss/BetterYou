@@ -44,12 +44,16 @@ struct ConfettiOverlay: View {
     
     private func animateParticles() {
         for i in particles.indices {
-            withAnimation(.linear(duration: 2.0).delay(particles[i].delay)) {
-                particles[i].y = 900
-                particles[i].x += Double.random(in: -50...50)
+            // 1. Increase duration from 2.0 to 4.0 or 5.0
+            withAnimation(.linear(duration: 5.0).delay(particles[i].delay)) {
+                particles[i].y = 1200 // Make sure they fall completely off the screen
+                particles[i].x += Double.random(in: -80...80) // Give them more "drift"
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+        
+        // 2. Increase this delay to match or exceed the animation duration
+        // If this is too short, the confetti vanishes mid-air!
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.5) {
             isActive = false
         }
     }

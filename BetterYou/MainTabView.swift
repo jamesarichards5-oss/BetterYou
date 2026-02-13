@@ -6,24 +6,28 @@ struct MainTabView: View {
     
     var body: some View {
         TabView {
-            // Tab 1: The Interactive Dashboard (Home)
+            // Tab 1: The 31-Day Challenge List/Grid
             MainDashboardView(vm: vm, progressStore: progressStore)
                 .tabItem {
                     Label("Home", systemImage: "house.fill")
                 }
             
-            // Tab 2: The 31-Day Challenge List/Grid
-            ChallengeView()
+            // Tab 2: Progress & Stats
+            ProgressDashboardView(
+                days: vm.days,         // Pass the actual days array
+                progressStore: progressStore        // Pass the progress store
+            )
                 .tabItem {
-                    Label("Challenges", systemImage: "calendar")
+                    Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
                 }
             
-            // Tab 3: Progress & Stats
-            ProgressDashboardView(progressStore: progressStore, vm: vm)
-                .tabItem {
-                    Label("Stats", systemImage: "chart.bar.fill")
-                }
+            ResourceLibraryView()
+                        .tabItem {
+                            Label("Learn", systemImage: "book.fill")
+                        }
+            
         }
+        .accentColor(Color(hex: "8b5cf6")) // Optional: Makes the active tab purple
         .task {
             // This is the "Engine" - without this, days = 0 and nothing shows up
             await vm.load()

@@ -13,7 +13,7 @@ final class ChallengeService: ChallengeServiceProtocol {
             1: (
                 "Start Your Morning Right",
                 "Begin your transformation journey by establishing a powerful morning routine. Today's focus is on waking up with intention and setting the tone for success.",
-                .mindfulness,
+                .wellness,
                 ["Drink a full glass of water within 5 minutes of waking up", "Make your bed immediately after getting up", "Take 3 deep breaths and set one intention for the day"]
             ),
             2: (
