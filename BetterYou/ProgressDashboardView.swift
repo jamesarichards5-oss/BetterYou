@@ -463,5 +463,6 @@ struct CategoryProgressCard: View {
         .frame(maxWidth: .infinity)
         .background(themeColor.opacity(0.05))
         .clipShape(RoundedRectangle(cornerRadius: 20))
+        .preferredColorScheme(.light)
     }
 }

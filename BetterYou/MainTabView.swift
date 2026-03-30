@@ -3,6 +3,9 @@ import SwiftUI
 struct MainTabView: View {
     @StateObject private var vm = ChallengeViewModel()
     @StateObject private var progressStore = ProgressStore()
+    @StateObject var paywall = paywallManager
+        // This looks for the system notification that the app is now in the foreground
+        let appForegroundPublisher = NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
     
     var body: some View {
         TabView {
@@ -26,11 +29,31 @@ struct MainTabView: View {
                             Label("Learn", systemImage: "book.fill")
                         }
             
+            PlanTabView()
+                    .tabItem { Label("Plan", systemImage: "crown") }
+                
+                ProfileSettingsView()
+                    .tabItem { Label("You", systemImage: "person") }
+            
         }
         .accentColor(Color(hex: "8b5cf6")) // Optional: Makes the active tab purple
         .task {
             // This is the "Engine" - without this, days = 0 and nothing shows up
             await vm.load()
         }
+        
+        // Listen for the app coming to the foreground
+                .onReceive(appForegroundPublisher) { _ in
+                    // Tiny delay to ensure the UI is ready
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        paywall.shouldShowPaywall = true
+                    }
+                }
+                // The sheet itself
+                .sheet(isPresented: $paywall.shouldShowPaywall) {
+                    UnlockFullAccessPopup(isPresented: $paywall.shouldShowPaywall)
+                        .presentationDetents([.height(400)])
+                }
+        
     }
 }

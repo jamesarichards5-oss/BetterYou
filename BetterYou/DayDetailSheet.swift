@@ -34,7 +34,7 @@ struct DayDetailSheet: View {
                     VStack(alignment: .leading, spacing: 20) {
                         HStack(alignment: .top, spacing: 12) {
                             // Day Square (Left)
-                            Text("Day \(day.dayNumber)")
+                            Text("\(day.dayNumber)")
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 55, height: 55)

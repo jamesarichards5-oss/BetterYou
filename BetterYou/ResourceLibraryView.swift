@@ -189,5 +189,6 @@ struct ResourceCard: View {
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: .black.opacity(0.04), radius: 15, x: 0, y: 8)
+        .preferredColorScheme(.light)
     }
 }

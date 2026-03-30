@@ -66,7 +66,9 @@ struct MainDashboardView: View {
                                 onLockedTap: { showUpgrade = true }
                             )
                         }
+                        DashboardBottomSection()
                     }
+                    
                     .padding(.top)
                 }
             }
@@ -186,5 +188,282 @@ struct MainDashboardView: View {
             .shadow(color: viewMode == mode ? .black.opacity(0.05) : .clear, radius: 2)
         }
         .buttonStyle(.plain)
+    }
+}
+
+struct DashboardBottomSection: View {
+    // State variables to make the cards interactive
+    @State private var selectedEnergy: String? = nil
+    @State private var selectedMood: String? = nil
+    @State private var selectedFocusAreas: Set<String> = ["Relationships", "Productivity", "Mindfulness"]
+    
+    var body: some View {
+        VStack(spacing: 24) {
+            dailyCheckInCard
+            gamificationBanner
+            focusAreasSection
+        }
+        .padding(.horizontal)
+        .padding(.bottom, 30)
+    }
+    
+    // MARK: - 1. Daily Check-in Card
+    private var dailyCheckInCard: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            // Header
+            HStack(spacing: 12) {
+                LinearGradient(colors: [.purple, .pink], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .frame(width: 44, height: 44)
+                    .mask(Image(systemName: "heart.fill").font(.system(size: 20)))
+                    .background(Color.pink.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Daily Check-in")
+                        .font(.system(size: 16, weight: .bold))
+                    Text("How are you feeling today?")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            
+            // Energy Level
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Energy Level")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                
+                HStack(spacing: 12) {
+                    energyButton(emoji: "😴", label: "Low Energy")
+                    energyButton(emoji: "😊", label: "Medium Energy")
+                    energyButton(emoji: "⚡️", label: "High Energy")
+                }
+            }
+            
+            // Overall Mood
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Overall Mood")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                
+                HStack(spacing: 10) {
+                    moodButton(emoji: "😰", label: "Stressed")
+                    moodButton(emoji: "😐", label: "Neutral")
+                    moodButton(emoji: "😊", label: "Good")
+                    moodButton(emoji: "🤩", label: "Great")
+                }
+            }
+            
+            // Save Button
+            Button(action: {
+                // Save action here
+            }) {
+                HStack {
+                    Image(systemName: "checkmark.circle")
+                    Text("Save Check-in")
+                }
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .background(
+                    LinearGradient(colors: [Color.purple.opacity(0.6), Color.pink.opacity(0.8)], startPoint: .leading, endPoint: .trailing)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .padding(.top, 4)
+        }
+        .padding(20)
+        .background(
+            LinearGradient(colors: [Color.purple.opacity(0.03), Color.pink.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.pink.opacity(0.1), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.03), radius: 10, x: 0, y: 5)
+    }
+    
+    // MARK: - 2. Gamification Banner
+    private var gamificationBanner: some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 0) {
+                statItem(icon: "trophy", title: "Level", value: "1")
+                Spacer()
+                statItem(icon: "bolt", title: "XP", value: "0")
+                Spacer()
+                statItem(icon: "circle.hexagongrid", title: "Coins", value: "0")
+                Spacer()
+                statItem(icon: "star", title: "Badges", value: "0")
+            }
+            
+            VStack(spacing: 8) {
+                HStack {
+                    Text("Progress to Level 2")
+                    Spacer()
+                    Text("0%")
+                }
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.white.opacity(0.9))
+                
+                // Progress Bar Track
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.white.opacity(0.2))
+                            .frame(height: 6)
+                        
+                        Capsule()
+                            .fill(Color.white)
+                            .frame(width: 0, height: 6) // Change 0 to geometry.size.width * progress for actual progress
+                    }
+                }
+                .frame(height: 6)
+            }
+        }
+        .padding(20)
+        .background(
+            LinearGradient(colors: [Color(red: 0.5, green: 0.3, blue: 0.9), Color(red: 0.9, green: 0.2, blue: 0.6)], startPoint: .leading, endPoint: .trailing)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .shadow(color: Color.purple.opacity(0.3), radius: 8, x: 0, y: 4)
+    }
+    
+    // MARK: - 3. Focus Areas
+    private var focusAreasSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Your Focus Areas")
+                    .font(.system(size: 16, weight: .bold))
+                Text("Select areas to prioritize in your calendar")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary)
+            }
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    focusCard(title: "Wellness", icon: "leaf", color: .green)
+                    focusCard(title: "Productivity", icon: "bolt", color: .blue)
+                    focusCard(title: "Relationships", icon: "heart", color: .purple)
+                    focusCard(title: "Mindfulness", icon: "brain.head.profile", color: .orange)
+                    focusCard(title: "Growth", icon: "chart.line.uptrend.xyaxis", color: .red)
+                }
+            }
+            
+            // Footer Text
+            HStack(spacing: 4) {
+                Image(systemName: "star.fill")
+                    .foregroundStyle(.yellow)
+                Text("\(selectedFocusAreas.count) areas prioritized")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.green)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+    
+    // MARK: - Helper View Builders
+    
+    private func energyButton(emoji: String, label: String) -> some View {
+        let isSelected = selectedEnergy == label
+        return Button(action: { selectedEnergy = label }) {
+            VStack(spacing: 8) {
+                Text(emoji).font(.system(size: 24))
+                Text(label)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(isSelected ? .black : .secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(isSelected ? Color.purple : Color.clear, lineWidth: 2)
+            )
+            .shadow(color: Color.black.opacity(0.02), radius: 5, x: 0, y: 2)
+        }
+    }
+    
+    private func moodButton(emoji: String, label: String) -> some View {
+        let isSelected = selectedMood == label
+        return Button(action: { selectedMood = label }) {
+            VStack(spacing: 8) {
+                Text(emoji).font(.system(size: 24))
+                Text(label)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(isSelected ? .black : .secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(isSelected ? Color.pink : Color.clear, lineWidth: 2)
+            )
+            .shadow(color: Color.black.opacity(0.02), radius: 5, x: 0, y: 2)
+        }
+    }
+    
+    private func statItem(icon: String, title: String, value: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.system(size: 14))
+                .foregroundStyle(.white)
+                .frame(width: 32, height: 32)
+                .background(Color.white.opacity(0.2))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.white.opacity(0.8))
+                Text(value)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+        }
+    }
+    
+    private func focusCard(title: String, icon: String, color: Color) -> some View {
+        let isSelected = selectedFocusAreas.contains(title)
+        
+        return Button(action: {
+            if isSelected {
+                selectedFocusAreas.remove(title)
+            } else {
+                selectedFocusAreas.insert(title)
+            }
+        }) {
+            ZStack(alignment: .topTrailing) {
+                VStack(alignment: .leading) {
+                    Image(systemName: icon)
+                        .font(.system(size: 16))
+                        .foregroundStyle(color)
+                    Spacer()
+                    Text(title)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(color.opacity(0.8))
+                }
+                .padding(12)
+                .frame(width: 130, height: 80, alignment: .topLeading)
+                .background(isSelected ? color.opacity(0.05) : Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(isSelected ? color.opacity(0.5) : Color.gray.opacity(0.2), lineWidth: 1)
+                )
+                
+                if isSelected {
+                    Image(systemName: "star")
+                        .font(.system(size: 10))
+                        .foregroundStyle(color)
+                        .padding(8)
+                }
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
     }
 }
